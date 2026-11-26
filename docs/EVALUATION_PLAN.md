@@ -1,56 +1,70 @@
-# AuthentiScan AI — Evaluation Plan, Benchmarks & Metrics
+# AuthentiScan AI — Evaluation Plan, Benchmarks & Metrics (Phase 0.1 Corrected)
 
 ## 1. Evaluation Methodology & Ground-Truth Benchmarks
 
-To ensure high empirical accuracy and prevent subjective or fabricated results, AuthentiScan AI requires comprehensive benchmarking across standardized corpora for each engine.
+To ensure rigorous scientific validity, AuthentiScan AI defines formal evaluation procedures and benchmark datasets before making empirical performance assertions.
 
 ```mermaid
 flowchart TD
     BenchData["Ground-Truth Benchmark Corpora"]
     
-    BenchData --> D1["1. PAN Plagiarism Corpus\n(PAN-PC-11, Webis-CPC)"]
-    BenchData --> D2["2. Paraphrase & NLI Datasets\n(MRPC, PAWS-Wiki, MNLI)"]
-    BenchData --> D3["3. AI-Writing & Non-Native Corpora\n(MGTBench, TuringBench, TOEFL11)"]
-    BenchData --> D4["4. Academic Citation Integrity Corpus\n(PubMed Central + Injected Ghost Citations)"]
+    BenchData --> D1["1. Plagiarism & Verbatim Corpora\n(PAN-PC-11, Webis-CPC)"]
+    BenchData --> D2["2. Paraphrase Calibration Sets\n(MRPC, PAWS-Wiki, MNLI)"]
+    BenchData --> D3["3. AI-Writing & Non-Native Corpora\n(TuringBench, MGTBench, TOEFL11)"]
+    BenchData --> D4["4. Academic Citation Integrity Sets\n(PubMed Central + Injected Synthetic Errors)"]
 
-    D1 --> TestPlag["Plagiarism & Lexical Evaluator\n- Plagdet Score\n- Precision & Recall\n- Boundary Granularity"]
-    D2 --> TestPara["Paraphrase Evaluator\n- ROC-AUC & F1-Score\n- Adversarial Word Swap Resistance"]
-    D3 --> TestAI["AI Stylometry Evaluator\n- Expected Calibration Error (ECE)\n- Brier Score\n- Non-Native False Positive Rate (FPR)"]
-    D4 --> TestCite["Citation Evaluator\n- Extraction Recall\n- Reference Linking Accuracy\n- Ghost Citation Detection F1"]
+    D1 --> TestPlag["Plagiarism & Exact Evaluator\n- Plagdet Score & Boundary Granularity\n- Hash Collision Rate & Offset Accuracy"]
+    D2 --> TestPara["Paraphrase Calibration Suite\n- Multi-Signal ROC-AUC & F1\n- Bidirectional NLI vs PAWS Swapping"]
+    D3 --> TestAI["AI Stylometry Experimental Suite\n- Human vs LLM Distribution Overlap\n- Non-Native English False-Positive Profile\n- Calibration Error & Anomaly Spreads"]
+    D4 --> TestCite["Citation Evaluator\n- Marker Extraction Recall\n- Reference Linking Accuracy\n- Ghost Citation Detection F1"]
 ```
 
 ---
 
 ## 2. Benchmark Corpora by Engine
 
-### 2.1 Plagiarism & Lexical Retrieval (Engine 1 & Engine 2)
+### 2.1 Exact & Lexical Matching (Engine 1 & Engine 2)
 - **Primary Benchmark:** PAN Plagiarism Corpus (Webis-CPC-11 & PAN-PC-11).
-- **Dataset Properties:** Thousands of documents with annotated exact copy-paste passages, randomized word replacements, and structural transposition.
-- **Synthetic Academic Evaluation Suite:** 500 computer science and physics arXiv papers with controlled insertions:
-  - Verbatim copies ($10 \text{ to } 200 \text{ words}$).
-  - Synonym-substituted text ($15\% \text{ to } 40\%$ word replacements).
-  - Shuffled clause structures.
+- **Evaluation Procedures:**
+  1. **Fingerprint Hash Collision Evaluation:** Measure false-positive candidate trigger rates across 100,000 random non-overlapping n-grams to determine optimal $k$-gram ($k=25$) and window ($w=15$) parameters.
+  2. **Original Text Verification Test:** Verify that 100% of candidate collisions are checked against raw source text before being declared a match.
+  3. **Offset Fidelity Evaluation:** Test whether the recovered raw character span `[raw_start, raw_end]` exactly matches the injected verbatim span in raw PDFs and DOCX files.
+  4. **Whitespace Consistency Test:** Verify that variations in tabs, double-spaces, and line breaks in the query document do not break exact match detection after normalization.
 
-### 2.2 Paraphrasing & NLI (Engine 4)
-- **Microsoft Research Paraphrase Corpus (MRPC):** 5,800 sentence pairs extracted from news sources with human-labeled semantic equivalence.
-- **PAWS (Paraphrase Adversaries from Word Scrambling):** 108,000 sentence pairs designed to challenge naive lexical bag-of-words models by swapping words while changing semantic meaning (e.g., "Flights from New York to Florida" vs "Flights from Florida to New York").
+### 2.2 Paraphrasing & NLI Calibration (Engine 4)
+- **Calibration Datasets:**
+  - **Microsoft Research Paraphrase Corpus (MRPC):** 5,800 sentence pairs extracted from news sources with human-labeled semantic equivalence.
+  - **PAWS (Paraphrase Adversaries from Word Scrambling):** 108,000 sentence pairs designed to challenge naive bag-of-words models by swapping words while reversing semantic meaning (e.g., *"Flights from New York to Florida"* vs *"Flights from Florida to New York"*).
+- **Evaluation Procedures:**
+  1. Clarify that NLI alone is directional entailment ($P \implies H$), not mutual paraphrase equivalence.
+  2. Optimize threshold cutoffs on validation splits for:
+     - Minimum dense semantic similarity ($S_{\text{cosine}}$)
+     - Lexical overlap window ($J_{\text{min}} \le \text{Jaccard} \le J_{\text{max}}$)
+     - Bidirectional NLI entailment scores ($\min(p_{P \to H}, p_{H \to P})$)
+  3. Measure ROC-AUC and F1-score across both MRPC (semantic equivalence) and PAWS (adversarial word swapping).
 
-### 2.3 AI-Writing Pattern Analysis (Engine 5)
-- **TuringBench & MGTBench:** 20,000+ texts spanning human-written academic prose (arXiv, IEEE, PubMed) versus LLM generations (GPT-4, Claude 3.5, Llama 3 70B, Mistral).
-- **ETS TOEFL11 Corpus (Critical Fairness Benchmark):** 11,000 essays written by non-native English speakers across 11 native language backgrounds. Used specifically to ensure that simpler vocabulary or non-standard syntax is not falsely classified as AI-generated.
+### 2.3 AI-Writing Stylometry (Engine 5 — Experimental Signals)
+- **Corpora:**
+  - **TuringBench & MGTBench:** 20,000+ texts spanning human-written academic prose (arXiv, IEEE, PubMed) versus LLM generations (GPT-4, Claude 3.5, Llama 3 70B, Mistral).
+  - **ETS TOEFL11 Corpus (Critical Non-Native English Benchmark):** 11,000 essays written by non-native English speakers across 11 native language backgrounds.
+- **Evaluation Procedures:**
+  1. **Distributional Overlap Analysis:** Plot probability density functions of perplexity and burstiness across human academic writers versus LLMs to quantify overlapping linguistic zones.
+  2. **Non-Native Writer False-Positive Analysis:** Specifically measure the rate at which human non-native English writers (TOEFL11) produce low perplexity and low burstiness metrics. No target accuracy or false-positive rate is claimed without empirical data.
+  3. **Length Sensitivity Analysis:** Measure signal decay on short texts ($< 100$ words, $100\text{--}250$ words, $> 500$ words).
 
 ### 2.4 Citation & Reference Verification (Engine 6)
-- **PubMed Central Open Access (PMC-OA) Benchmark:** 1,000 open-access biomedical papers with known citation maps.
-- **Synthetic Hallucination Injection Set:** 200 papers injected with:
-  - 100 fictitious references (LLM-hallucinated authors, titles, DOIs).
-  - 100 mismatched citations (in-text citation points to a valid paper, but the cited paper does not mention the claimed finding).
+- **Corpus:** 1,000 open-access PubMed Central (PMC-OA) articles + 200 synthetic evaluation manuscripts with injected ghost citations (hallucinated DOIs, fake author-year combinations, unreferenced claims).
+- **Evaluation Procedures:**
+  1. Measure in-text marker extraction recall across IEEE `[1]`, APA `(Smith, 2020)`, and superscript formats.
+  2. Measure bibliography entry parsing accuracy and matching precision.
+  3. Measure precision and recall of ghost citation detection against synthetic hallucination test sets.
 
 ---
 
 ## 3. Quantitative Evaluation Metrics
 
-### 3.1 Plagiarism Detection: PAN Plagdet Metric
-Standard precision and recall do not account for boundary fragmentation. AuthentiScan AI adopts the official PAN Plagdet score:
+### 3.1 Plagiarism Detection: Official PAN Plagdet Metric
+Standard precision and recall do not account for boundary fragmentation. AuthentiScan AI evaluates plagiarism using the official PAN Plagdet metric:
 
 $$\text{Plagdet} = \frac{F_1}{\log_2(1 + \text{Granularity})}$$
 
@@ -58,32 +72,28 @@ Where:
 - $\text{Precision } (P) = \frac{|\text{Detected Spans} \cap \text{Ground-Truth Spans}|}{|\text{Detected Spans}|}$
 - $\text{Recall } (R) = \frac{|\text{Detected Spans} \cap \text{Ground-Truth Spans}|}{|\text{Ground-Truth Spans}|}$
 - $F_1 = \frac{2 \cdot P \cdot R}{P + R}$
-- $\text{Granularity } (G) \ge 1.0$: Measures whether a single contiguous plagiarized section was fragmented into multiple small flags. An ideal system achieves $G = 1.0$.
+- $\text{Granularity } (G) \ge 1.0$: Penalizes systems that fragment a single contiguous copied block into multiple small highlights.
 
-### 3.2 AI Stylometry: Calibration & Non-Native FPR
+### 3.2 AI Stylometry: Calibration & False Positive Metrics
 - **Expected Calibration Error (ECE):**
-  Measures whether the predicted probability reflects true empirical frequency across 10 probability bins $B_m$:
-  $$\text{ECE} = \sum_{m=1}^{10} \frac{|B_m|}{N} \left| \text{acc}(B_m) - \text{conf}(B_m) \right|$$
-  Target: $\text{ECE} < 0.08$.
-- **False Positive Rate at 95% Recall (FPR@95):**
-  The false positive rate on human academic texts when the classification threshold is set to catch 95% of AI texts.
-- **Non-Native Writer False Positive Cap:**
-  Strict requirement: False positive rate on the TOEFL11 corpus must remain $\le 5.0\%$. If a model flags non-native writers at higher rates, the burstiness variance weighting is automatically increased.
-
-### 3.3 Citation Verification Metrics
-- **Marker Extraction Recall:** $\ge 98.0\%$ across numeric (`[1]`), author-year (`(Smith, 2020)`), and superscript formats.
-- **In-Text to Bibliography Linking Precision:** $\ge 99.0\%$.
-- **Ghost Citation Detection Precision:** $\ge 95.0\%$.
+  Evaluates whether the predicted confidence matches empirical observation across probability bins $B_m$:
+  $$\text{ECE} = \sum_{m=1}^{M} \frac{|B_m|}{N} \left| \text{acc}(B_m) - \text{conf}(B_m) \right|$$
+- **Brier Score:**
+  Measures mean squared error of probability forecasts:
+  $$\text{Brier} = \frac{1}{N} \sum_{i=1}^N (p_i - y_i)^2$$
+- **False Positive Profile on Non-Native Writers:**
+  Measures empirical false-positive frequency on the TOEFL11 corpus across various threshold configurations to determine the operational uncertainty zone.
 
 ---
 
 ## 4. Adversarial & Edge Case Test Matrix
 
-| Category | Attack / Edge Case | Test Vector | Expected System Behavior |
-| :--- | :--- | :--- | :--- |
-| **Homoglyph Injection** | Replacing ASCII characters with Cyrillic lookalikes | `"Th\u0435 r\u0435sults d\u0435monstr\u0430t\u0435"` | Sanitizer converts Cyrillic to Latin NFKC; logs `Anti-Tamper Warning`; exact match succeeds. |
-| **Zero-Width Evasion** | Inserting `\u200B` between every token | `"Machine\u200BLearning\u200BModel"` | Stripped during sanitization; Winnowing hash detects 100% match. |
-| **Font Concealment** | White-on-white text or 0.1pt font in PDF | Font color `#FFFFFF` or size `0.5pt` | PDF parser flags hidden text block; generates security alert in report. |
-| **Short Text Analysis** | Submitting abstract of $< 100$ words | 60-word submission | AI engine returns `status: "insufficient_text"`; refuses to output a statistical AI probability. |
-| **Mathematical Formulas** | Heavy LaTeX syntax ($E=mc^2$, matrices) | Dense equation blocks | Chunker isolates equation delimiters; prevents false plagiarism flags on standard equations. |
-| **Two-Column Academic PDF** | Reading across column borders | Two-column IEEE paper | Column-aware block sorter reads column 1 top-to-bottom, then column 2. No scrambled sentences. |
+| Category | Test Vector | Expected System Behavior |
+| :--- | :--- | :--- |
+| **Homoglyph Injection** | `"Th\u0435 r\u0435sults d\u0435monstr\u0430t\u0435"` | Flags mixed-script suspicious tokens in report; preserves raw text in $S_{\text{raw}}$; normalized projection enables exact match detection. |
+| **Zero-Width Evasion** | `"Machine\u200BLearning\u200BModel"` | Stripped from $S_{\text{norm}}$ with offset tracking; Winnowing hash detects match; raw text retained verbatim. |
+| **Hash Collision Simulation** | Injected synthetic 64-bit hash collision | Original Text Verification retrieves candidate chunk text, performs substring comparison, detects mismatch, and discards false match. |
+| **Word-Scrambled Adversary** | PAWS sentence pair with inverted subject/object | Semantic search retrieves candidate; bidirectional NLI detects asymmetric entailment; rejected as a valid paraphrase. |
+| **Short Text Analysis** | Abstract of $< 100$ words | AI engine flags `status: "insufficient_text"`; refuses to compute or display a statistical AI probability. |
+| **Non-Native Formulaic Text** | TOEFL essay with repetitive transitional phrases | Perplexity evaluated; stylometric uncertainty indicator flagged; displayed with explicit confidence interval. |
+| **Two-Column Academic PDF** | IEEE two-column paper with formulas and footnotes | Column-aware layout sorter reads column 1 top-to-bottom, then column 2. No cross-column sentence fragmentation. |
