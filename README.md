@@ -1,4 +1,4 @@
-# AuthentiScan AI
+# AuthentiScan-AI
 
 > **Professional Full-Stack Academic Integrity & Document Verification Platform**
 
